@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Custom Sort Function</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            color: #222;
+        }
+
+        h1 {
+            margin-top: 30px;
+            color: white;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        canvas {
+            background: white;
+            border: 1px solid #333;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        button, input {
+            padding: 10px;
+            margin: 5px;
+            font-size: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #eeeeff;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.9);
+            width: 500px;
+            margin: 20px auto;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Custom Merge Sort Analyzer</h1>
+
+    <div class="box">
+        <label>Dataset Size:</label>
+        <input type="number" id="sizeInput" value="50" min="5" max="1000">
+
+        <br>
+
+        <button onclick="generateData()">Generate Data</button>
+        <button onclick="startSort()">Sort Data</button>
+
+        <p>Comparisons: <span id="comparisons">0</span></p>
+        <p>Swaps / Moves: <span id="swaps">0</span></p>
+        <p>Execution Time: <span id="time">0</span> ms</p>
+        <p>Result: <span id="result">Not sorted yet</span></p>
+    </div>
+
+    <canvas id="canvas" width="800" height="350"></canvas>
+
+    <script>
+        let data = [];
+        let comparisons = 0;
+        let swaps = 0;
+
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+
+        function generateData() {
+            data = [];
+            comparisons = 0;
+            swaps = 0;
+
+            let size = Number(document.getElementById("sizeInput").value);
+
+            for (let i = 0; i < size; i++) {
+                data.push(Math.floor(Math.random() * 300) + 10);
+            }
+
+            document.getElementById("comparisons").textContent = comparisons;
+            document.getElementById("swaps").textContent = swaps;
+            document.getElementById("time").textContent = 0;
+            document.getElementById("result").textContent = "New data generated";
+
+            drawData();
+        }
+
+        function drawData() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let barWidth = canvas.width / data.length;
+
+            for (let i = 0; i < data.length; i++) {
+                let barHeight = data[i];
+                let x = i * barWidth;
+                let y = canvas.height - barHeight;
+
+                ctx.fillStyle = "#667eea";
+                ctx.fillRect(x, y, barWidth - 1, barHeight);
+            }
+        }
+
+        function mergeSort(array) {
+            if (array.length <= 1) {
+                return array;
+            }
+
+            let middle = Math.floor(array.length / 2);
+            let left = array.slice(0, middle);
+            let right = array.slice(middle);
+
+            return merge(mergeSort(left), mergeSort(right));
+        }
+
+        function merge(left, right) {
+            let sorted = [];
+            let i = 0;
+            let j = 0;
+
+            while (i < left.length && j < right.length) {
+                comparisons++;
+
+                if (left[i] < right[j]) {
+                    sorted.push(left[i]);
+                    i++;
+                } else {
+                    sorted.push(right[j]);
+                    j++;
+                }
+
+                swaps++;
+            }
+
+            while (i < left.length) {
+                sorted.push(left[i]);
+                i++;
+                swaps++;
+            }
+
+            while (j < right.length) {
+                sorted.push(right[j]);
+                j++;
+                swaps++;
+            }
+
+            return sorted;
+        }
+
+        function startSort() {
+            comparisons = 0;
+            swaps = 0;
+
+            let startTime = performance.now();
+
+            data = mergeSort(data);
+
+            let endTime = performance.now();
+            let totalTime = (endTime - startTime).toFixed(2);
+
+            document.getElementById("comparisons").textContent = comparisons;
+            document.getElementById("swaps").textContent = swaps;
+            document.getElementById("time").textContent = totalTime;
+            document.getElementById("result").textContent = "Data sorted successfully";
+
+            drawData();
+        }
+
+        generateData();
+    </script>
+
+</body>
+</html>
